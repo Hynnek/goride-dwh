@@ -1,0 +1,38 @@
+services:
+  crdb-jkt:
+    image: cockroachdb/cockroach:latest
+    container_name: crdb-jkt
+    command: start --certs-dir=/cockroach/certs --advertise-addr=crdb-jkt:26257 --http-addr=crdb-jkt:8080 --locality=region=jabodetabek --join=crdb-jkt:26257,crdb-sby:26257,crdb-mks:26257
+    ports:
+      - "26257:26257"
+      - "8080:8080"
+    volumes:
+      - ./certs:/cockroach/certs
+      - crdb_jkt_data:/cockroach/cockroach-data
+
+  crdb-sby:
+    image: cockroachdb/cockroach:latest
+    container_name: crdb-sby
+    command: start --certs-dir=/cockroach/certs --advertise-addr=crdb-sby:26257 --http-addr=crdb-sby:8080 --locality=region=jatim --join=crdb-jkt:26257,crdb-sby:26257,crdb-mks:26257
+    ports:
+      - "26258:26257"
+      - "8081:8080"
+    volumes:
+      - ./certs:/cockroach/certs
+      - crdb_sby_data:/cockroach/cockroach-data
+
+  crdb-mks:
+    image: cockroachdb/cockroach:latest
+    container_name: crdb-mks
+    command: start --certs-dir=/cockroach/certs --advertise-addr=crdb-mks:26257 --http-addr=crdb-mks:8080 --locality=region=sulawesi --join=crdb-jkt:26257,crdb-sby:26257,crdb-mks:26257
+    ports:
+      - "26259:26257"
+      - "8082:8080"
+    volumes:
+      - ./certs:/cockroach/certs
+      - crdb_mks_data:/cockroach/cockroach-data
+
+volumes:
+  crdb_jkt_data:
+  crdb_sby_data:
+  crdb_mks_data:
